@@ -1,0 +1,251 @@
+{% extends 'master.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+  .look-panel {
+    position: fixed !important;
+    top: 76px !important;
+    right: -450px !important;
+    width: 390px !important;
+    max-width: 92vw !important;
+    height: calc(100vh - 76px) !important;
+    background: #F4E9D8 !important;
+    color: #392018 !important;
+    z-index: 9999 !important;
+    transition: right 0.35s ease !important;
+    padding: 24px !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+
+  .lookbook-viewport.panel-open .look-panel {
+    right: 0 !important;
+  }
+
+  .btn-close-panel {
+    background: transparent !important;
+    border: none !important;
+    color: #211F1E !important;
+    font-size: 1.5rem !important;
+    line-height: 1 !important;
+    cursor: pointer !important;
+    padding: 0 4px !important;
+  }
+
+  .btn-plus {
+    width: 32px !important;
+    height: 32px !important;
+    border-radius: 50% !important;
+    border: 1px solid #211F1E !important;
+    color: #211F1E !important;
+    background: transparent !important;
+    font-size: 1.1rem !important;
+    font-weight: 500 !important;
+    transition: all 0.25s ease !important;
+  }
+
+  .btn-plus:hover {
+    background: #211F1E !important;
+    color: #F4E9D8 !important;
+  }
+</style>
+
+{% for look in looks %}
+<div class="lookbook-viewport border-bottom" id="lookbook-{{ look.id }}" data-look-id="{{ look.id }}" style="border-color: #D9C9BB !important;">
+
+  <div class="lookbook-stage">
+    <div class="bg-watermark" id="watermark-{{ look.id }}">{{ look.color_2_name }}</div>
+
+    <div class="models-track">
+      <div class="model-item" data-word="{{ look.color_1_name }}" data-index="0">
+        {% if look.color_1_image %}
+          <img src="{{ look.color_1_image.url }}" alt="{{ look.color_1_name }}" />
+        {% endif %}
+      </div>
+      <div class="model-item active" data-word="{{ look.color_2_name }}" data-index="1">
+        {% if look.color_2_image %}
+          <img src="{{ look.color_2_image.url }}" alt="{{ look.color_2_name }}" />
+        {% endif %}
+      </div>
+      <div class="model-item" data-word="{{ look.color_3_name }}" data-index="2">
+        {% if look.color_3_image %}
+          <img src="{{ look.color_3_image.url }}" alt="{{ look.color_3_name }}" />
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="stage-caption">
+      <h2 class="caption-title">{{ look.title }}</h2>
+      <p class="caption-sub">Click a model to shop individual pieces.</p>
+    </div>
+
+    <div class="thumb-strip">
+      <button type="button" class="thumb-btn" data-word="{{ look.color_1_name }}" data-index="0">
+        {% if look.color_1_image %}<img src="{{ look.color_1_image.url }}" alt="Look 1" />{% endif %}
+      </button>
+      <button type="button" class="thumb-btn active" data-word="{{ look.color_2_name }}" data-index="1">
+        {% if look.color_2_image %}<img src="{{ look.color_2_image.url }}" alt="Look 2" />{% endif %}
+      </button>
+      <button type="button" class="thumb-btn" data-word="{{ look.color_3_name }}" data-index="2">
+        {% if look.color_3_image %}<img src="{{ look.color_3_image.url }}" alt="Look 3" />{% endif %}
+      </button>
+    </div>
+  </div>
+
+  <aside class="look-panel">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h3 class="panel-title m-0">In this look</h3>
+      <button type="button" class="btn-close-panel" aria-label="Close panel">&times;</button>
+    </div>
+
+    <div class="d-flex gap-2 mb-4 pb-3 border-bottom" style="border-color: #E7DDD3 !important;">
+      <button type="button" class="btn btn-sm rounded-0 border panel-color-btn" data-word="{{ look.color_1_name }}" data-index="0" style="font-size: 0.7rem; letter-spacing: 0.08em; border-color: #D9C9BB !important;">{{ look.color_1_name }}</button>
+      <button type="button" class="btn btn-sm rounded-0 border panel-color-btn active-swatch" data-word="{{ look.color_2_name }}" data-index="1" style="font-size: 0.7rem; letter-spacing: 0.08em; background: #211F1E; color: #FAF8F5;">{{ look.color_2_name }}</button>
+      <button type="button" class="btn btn-sm rounded-0 border panel-color-btn" data-word="{{ look.color_3_name }}" data-index="2" style="font-size: 0.7rem; letter-spacing: 0.08em; border-color: #D9C9BB !important;">{{ look.color_3_name }}</button>
+    </div>
+
+    <div class="d-flex flex-column gap-3 flex-grow-1 overflow-auto">
+      {% for item in look.items.all %}
+      <div class="panel-item d-flex align-items-center justify-content-between pb-3 border-bottom" style="border-color: #E7DDD3 !important;">
+        <div class="d-flex align-items-center gap-3">
+          {% if item.image or item.image_2 or item.image_3 %}
+            <img
+              src="{% if item.image_2 %}{{ item.image_2.url }}{% elif item.image %}{{ item.image.url }}{% else %}{{ item.image_3.url }}{% endif %}"
+              class="panel-thumb"
+              data-img-0="{% if item.image %}{{ item.image.url }}{% elif item.image_2 %}{{ item.image_2.url }}{% else %}{{ item.image_3.url }}{% endif %}"
+              data-img-1="{% if item.image_2 %}{{ item.image_2.url }}{% elif item.image %}{{ item.image.url }}{% else %}{{ item.image_3.url }}{% endif %}"
+              data-img-2="{% if item.image_3 %}{{ item.image_3.url }}{% elif item.image %}{{ item.image.url }}{% else %}{{ item.image_2.url }}{% endif %}"
+              alt="{{ item.name }}"
+            />
+          {% endif %}
+          <div>
+            <div class="small text-uppercase" style="font-size: 0.65rem; color: #9E8C84; letter-spacing: 0.08em;">{{ item.category }}</div>
+            <div class="small fw-medium">{{ item.name }}</div>
+            <div class="panel-sub">₹{{ item.price }}</div>
+
+            {% if item.quantity == 0 %}
+              <span class="badge rounded-0 mt-1" style="background: #9E8C84; font-size: 0.6rem; font-weight: 400;">Sold Out</span>
+            {% elif item.quantity <= 3 %}
+              <span class="badge rounded-0 mt-1" style="background: #8C3F3F; font-size: 0.6rem; font-weight: 400;">Only {{ item.quantity }} left</span>
+            {% endif %}
+          </div>
+        </div>
+
+        {% if request.session.seller_id %}
+          <span class="small px-2 py-1" style="background: #EFE7DC; font-size: 0.65rem;">Qty: {{ item.quantity }}</span>
+        {% elif item.quantity > 0 %}
+          <a href="{% url 'add_to_cart' item.id %}?color=1" data-base-url="{% url 'add_to_cart' item.id %}" class="btn-plus cart-link d-flex align-items-center justify-content-center text-decoration-none" title="Add {{ item.category }} to Cart">+</a>
+        {% else %}
+          <span class="btn-plus d-flex align-items-center justify-content-center opacity-50" style="cursor: not-allowed;">&times;</span>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="panel-footer pt-3 mt-3">
+      {% if not request.session.seller_id %}
+        <a href="{% url 'add_full_look' look.id %}?color=1" data-base-url="{% url 'add_full_look' look.id %}" class="btn-add-full cart-link w-100 d-block text-center text-decoration-none mb-2">
+          Add Full Look to Bag
+        </a>
+      {% endif %}
+      <a href="{% url 'cart' %}" class="btn w-100 rounded-0 border text-uppercase small" style="border-color: #211F1E !important; color: #211F1E; font-size: 0.72rem; letter-spacing: 0.1em;">
+        View Bag
+      </a>
+    </div>
+  </aside>
+
+</div>
+{% empty %}
+<div class="min-vh-100 d-flex align-items-center justify-content-center text-center px-3" style="background: #F5EFE6; padding-top: 80px;">
+  <div>
+    <h2 class="h4 fw-light mb-2">No looks published yet</h2>
+    <p class="small text-muted mb-3">Sellers can upload a look with 3 colour variations and up to 5 pieces.</p>
+    {% if request.session.seller_id %}
+      <a href="{% url 'add_product' %}" class="btn rounded-0 px-4 py-2 text-uppercase small" style="background: #211F1E; color: #FAF8F5;">+ Add First Look</a>
+    {% endif %}
+  </div>
+</div>
+{% endfor %}
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.lookbook-viewport').forEach((viewport) => {
+      const watermark = viewport.querySelector('.bg-watermark');
+      const models = viewport.querySelectorAll('.model-item');
+      const thumbs = viewport.querySelectorAll('.thumb-btn');
+      const swatches = viewport.querySelectorAll('.panel-color-btn');
+      const closeBtn = viewport.querySelector('.btn-close-panel');
+      const panel = viewport.querySelector('.look-panel');
+
+      function activate(idx, word, openPanel) {
+        if (watermark) watermark.textContent = word;
+
+        models.forEach((m) => m.classList.toggle('active', Number(m.dataset.index) === idx));
+        thumbs.forEach((t) => t.classList.toggle('active', Number(t.dataset.index) === idx));
+
+        swatches.forEach((s) => {
+          const isActive = Number(s.dataset.index) === idx;
+          s.style.background = isActive ? '#211F1E' : 'transparent';
+          s.style.color = isActive ? '#FAF8F5' : '#211F1E';
+        });
+
+        viewport.querySelectorAll('.panel-thumb').forEach((thumb) => {
+          const nextSrc = thumb.getAttribute(`data-img-${idx}`);
+          if (nextSrc) thumb.src = nextSrc;
+        });
+
+        viewport.querySelectorAll('.cart-link').forEach((link) => {
+          link.href = `${link.dataset.baseUrl}?color=${idx}`;
+        });
+
+        if (openPanel) {
+          viewport.classList.add('panel-open');
+        }
+      }
+
+      function closePanel(e) {
+        if (e) e.stopPropagation();
+        viewport.classList.remove('panel-open');
+      }
+
+      models.forEach((m) => {
+        m.addEventListener('click', (e) => {
+          e.stopPropagation();
+          activate(Number(m.dataset.index), m.dataset.word, true);
+        });
+      });
+
+      thumbs.forEach((t) => {
+        t.addEventListener('click', (e) => {
+          e.stopPropagation();
+          activate(Number(t.dataset.index), t.dataset.word, false);
+        });
+      });
+
+      swatches.forEach((s) => {
+        s.addEventListener('click', (e) => {
+          e.stopPropagation();
+          activate(Number(s.dataset.index), s.dataset.word, true);
+        });
+      });
+
+      if (closeBtn) {
+        closeBtn.addEventListener('click', closePanel);
+      }
+
+      viewport.addEventListener('click', (e) => {
+        if (panel && !panel.contains(e.target) && !e.target.closest('.model-item')) {
+          closePanel();
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closePanel();
+        }
+      });
+    });
+  });
+</script>
+{% endblock %}

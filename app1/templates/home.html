@@ -1,0 +1,260 @@
+{% extends 'master.html' %}
+{% load static %}
+
+{% block title %}SEOULÉ. — Effortless Elegance{% endblock %}
+
+{% block extra_css %}
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+<style>
+  :root {
+    --creme: #EEE4DA;
+    --sand: #D8C4AC;
+    --dusty-pink: #C8A49F;
+    --burgundy: #4D0E13;
+  }
+
+  body {
+    background-color: var(--creme) !important;
+    color: var(--burgundy) !important;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* Full-screen Editorial Hero */
+  .hero-editorial {
+    position: relative;
+    min-height: 100vh;
+    width: 100%;
+    background: radial-gradient(circle at 50% 42%, var(--creme) 0%, #E7D8C7 62%, var(--sand) 100%);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    overflow: hidden;
+    padding-top: 84px;
+  }
+
+  /* Animated Curved Ribbon / Wave Background (Dusty Pink) */
+  .hero-wave {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .hero-wave path {
+    fill: none;
+    stroke: var(--dusty-pink);
+    stroke-opacity: 0.65;
+    stroke-width: 110;
+    stroke-linecap: round;
+    stroke-dasharray: 2400;
+    stroke-dashoffset: 2400;
+    animation: drawWave 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  /* Giant Serif Brand Text (Burgundy) */
+  .hero-brand-title {
+    position: absolute;
+    top: 47%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(4.8rem, 16.5vw, 15.5rem);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    line-height: 1;
+    color: var(--burgundy);
+    white-space: nowrap;
+    z-index: 2;
+    user-select: none;
+    opacity: 0;
+    animation: titleReveal 1.3s cubic-bezier(0.16, 1, 0.3, 1) 0.25s forwards;
+  }
+
+  /* Center Model Image */
+  .hero-model-wrap {
+    position: relative;
+    z-index: 3;
+    height: 86vh;
+    max-height: 820px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    opacity: 0;
+    transform: translateY(38px) scale(0.97);
+    animation: modelEntrance 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.45s forwards;
+  }
+
+  .hero-model-wrap img {
+    height: 100%;
+    width: auto;
+    max-width: 92vw;
+    object-fit: contain;
+    object-position: bottom center;
+    filter: drop-shadow(0 28px 42px rgba(77, 14, 19, 0.22));
+    animation: subtleFloat 6s ease-in-out 1.8s infinite;
+  }
+
+  /* Bottom Soft Fade into Creme */
+  .hero-bottom-fade {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 140px;
+    background: linear-gradient(to top, rgba(238, 228, 218, 0.96), rgba(238, 228, 218, 0));
+    z-index: 4;
+    pointer-events: none;
+  }
+
+  /* Bottom Left Shop Now Pill Button */
+  .hero-cta-wrap {
+    position: absolute;
+    left: clamp(20px, 4vw, 56px);
+    bottom: clamp(24px, 4.5vw, 52px);
+    z-index: 5;
+    opacity: 0;
+    transform: translateY(18px);
+    animation: fadeUp 0.9s ease 0.95s forwards;
+  }
+
+  .btn-shop-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background-color: var(--burgundy);
+    color: var(--creme);
+    padding: 13px 32px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    box-shadow: 0 12px 26px rgba(77, 14, 19, 0.25);
+    transition: transform 0.35s ease, background-color 0.35s ease, color 0.35s ease, box-shadow 0.35s ease;
+  }
+
+  .btn-shop-pill:hover {
+    background-color: var(--dusty-pink);
+    color: var(--burgundy);
+    transform: translateY(-4px);
+    box-shadow: 0 16px 32px rgba(77, 14, 19, 0.2);
+  }
+
+  .btn-shop-pill .arrow {
+    transition: transform 0.35s ease;
+  }
+
+  .btn-shop-pill:hover .arrow {
+    transform: translateX(5px);
+  }
+
+  /* Bottom Right Editorial Tagline */
+  .hero-tagline {
+    position: absolute;
+    right: clamp(20px, 4vw, 56px);
+    bottom: clamp(24px, 4.5vw, 52px);
+    z-index: 5;
+    text-align: right;
+    max-width: 240px;
+    font-size: 0.82rem;
+    line-height: 1.5;
+    color: var(--burgundy);
+    opacity: 0.85;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    animation: fadeUp 0.9s ease 1.1s forwards;
+  }
+
+  /* Subtle Strip Below Hero */
+  .hero-strip {
+    background-color: var(--burgundy);
+    color: var(--creme);
+    padding: 18px 0;
+    letter-spacing: 0.18em;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    overflow: hidden;
+  }
+
+  /* Keyframes */
+  @keyframes drawWave {
+    to { stroke-dashoffset: 0; }
+  }
+
+  @keyframes titleReveal {
+    from { opacity: 0; letter-spacing: 0.16em; }
+    to { opacity: 1; letter-spacing: 0.06em; }
+  }
+
+  @keyframes modelEntrance {
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  @keyframes subtleFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  @keyframes fadeUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Mobile Tweaks */
+  @media (max-width: 768px) {
+    .hero-brand-title {
+      top: 38%;
+      font-size: clamp(3.6rem, 18vw, 6.2rem);
+    }
+    .hero-model-wrap { height: 72vh; }
+    .hero-tagline { display: none; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="hero-editorial">
+
+  <!-- Animated S-Curve Ribbon -->
+  <svg class="hero-wave" viewBox="0 0 1440 800" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M-80,680 C220,180 460,180 720,420 C980,660 1200,520 1520,120" />
+  </svg>
+
+  <!-- Giant Brand Wordmark -->
+  <h1 class="hero-brand-title">SEOULÉ.</h1>
+
+  <!-- Center Model -->
+  <div class="hero-model-wrap">
+    <img src="{% static 'hero_model.png.png' %}" alt="SEOULÉ. Editorial Model" />
+  </div>
+
+  <!-- Soft Bottom Blend -->
+  <div class="hero-bottom-fade"></div>
+
+  <!-- Bottom Left CTA -->
+  <div class="hero-cta-wrap">
+    <a href="{% url 'products' %}" class="btn-shop-pill">
+      <span>Shop Now</span>
+      <span class="arrow">&rarr;</span>
+    </a>
+  </div>
+
+  <!-- Bottom Right Tagline -->
+  <div class="hero-tagline">
+    Step into Effortless Elegance<br />
+    Curated Korean Minimalism
+  </div>
+
+</section>
+
+<!-- Minimal Brand Strip -->
+<div class="hero-strip text-center">
+  <div class="container">
+    <span>Curated Looks &nbsp;&bull;&nbsp; 3 Colour Variations &nbsp;&bull;&nbsp; Top &middot; Bottom &middot; Accessories &middot; Footwear &middot; Jewellery</span>
+  </div>
+</div>
+{% endblock %}

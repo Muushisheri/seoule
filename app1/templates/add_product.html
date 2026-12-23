@@ -1,0 +1,167 @@
+{% extends 'master.html' %}
+
+{% block title %}Add Look & Products — SEOULÉ.{% endblock %}
+
+{% block content %}
+<div class="min-vh-100" style="padding: 100px 16px 60px; background: #F5EFE6;">
+  <div class="container" style="max-width: 960px;">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4 pb-3 border-bottom" style="border-color: #D9C9BB !important;">
+      <div>
+        <div class="small text-uppercase" style="color: #9E8C84; letter-spacing: 0.14em; font-size: 0.7rem;">Seller Studio</div>
+        <h2 class="h3 fw-light mb-0" style="color: #211F1E;">Publish a New Look</h2>
+        <p class="small mb-0 mt-1" style="color: #9E8C84;">Add 3 colour variations for the full outfit and up to 5 optional pieces with their own colour images.</p>
+      </div>
+      <a href="{% url 'products' %}" class="small text-decoration-none text-uppercase" style="color: #211F1E; letter-spacing: 0.08em; border-bottom: 1px solid #211F1E;">
+        Back to Shop &rarr;
+      </a>
+    </div>
+
+    {% if error %}
+      <div class="alert alert-warning rounded-0 small mb-3">{{ error }}</div>
+    {% endif %}
+
+    <form method="POST" enctype="multipart/form-data" class="p-4 p-md-5 border" style="background: #FAF8F5; border-color: #D9C9BB !important;" id="addLookForm">
+      {% csrf_token %}
+
+      <div class="mb-4">
+        <label class="form-label small text-uppercase" style="letter-spacing: 0.08em;">Look Title</label>
+        <input type="text" name="look_title" class="form-control rounded-0 bg-transparent" style="border-color: #D9C9BB;" placeholder="e.g. Autumn Minimal Edit" required />
+      </div>
+
+      <h5 class="h6 text-uppercase mt-4 mb-3 pb-2 border-bottom" style="border-color: #E7DDD3 !important; letter-spacing: 0.1em;">
+        1. Three Colour Variations (Model Lookbook Images)
+      </h5>
+      <div class="row g-3 mb-4">
+        <div class="col-md-4">
+          <div class="p-3 border h-100" style="border-color: #E7DDD3 !important; background: #F5EFE6;">
+            <label class="form-label small text-uppercase" style="font-size: 0.68rem; color: #9E8C84;">Colour 1</label>
+            <input type="text" name="color_1_name" value="ROSE" class="form-control rounded-0 bg-white mb-2" style="border-color: #D9C9BB;" required />
+            <input type="file" name="color_1_image" accept="image/*" class="form-control rounded-0 bg-white preview-input" data-preview="prev-c1" style="border-color: #D9C9BB;" required />
+            <img id="prev-c1" class="mt-2 w-100 d-none" style="height: 150px; object-fit: cover; border: 1px solid #D9C9BB;" alt="Colour 1 preview" />
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="p-3 border h-100" style="border-color: #E7DDD3 !important; background: #F5EFE6;">
+            <label class="form-label small text-uppercase" style="font-size: 0.68rem; color: #9E8C84;">Colour 2 (Default Active)</label>
+            <input type="text" name="color_2_name" value="BEIGE" class="form-control rounded-0 bg-white mb-2" style="border-color: #D9C9BB;" required />
+            <input type="file" name="color_2_image" accept="image/*" class="form-control rounded-0 bg-white preview-input" data-preview="prev-c2" style="border-color: #D9C9BB;" required />
+            <img id="prev-c2" class="mt-2 w-100 d-none" style="height: 150px; object-fit: cover; border: 1px solid #D9C9BB;" alt="Colour 2 preview" />
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="p-3 border h-100" style="border-color: #E7DDD3 !important; background: #F5EFE6;">
+            <label class="form-label small text-uppercase" style="font-size: 0.68rem; color: #9E8C84;">Colour 3</label>
+            <input type="text" name="color_3_name" value="NOIR" class="form-control rounded-0 bg-white mb-2" style="border-color: #D9C9BB;" required />
+            <input type="file" name="color_3_image" accept="image/*" class="form-control rounded-0 bg-white preview-input" data-preview="prev-c3" style="border-color: #D9C9BB;" required />
+            <img id="prev-c3" class="mt-2 w-100 d-none" style="height: 150px; object-fit: cover; border: 1px solid #D9C9BB;" alt="Colour 3 preview" />
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-between align-items-center mt-5 mb-3 pb-2 border-bottom" style="border-color: #E7DDD3 !important;">
+        <h5 class="h6 text-uppercase mb-0" style="letter-spacing: 0.1em;">
+          2. Pieces in This Look <span class="text-muted fw-normal small">(All Optional)</span>
+        </h5>
+        <span class="small" style="color: #9E8C84;">Leave blank for None &middot; Stock &le; 3 triggers low-stock badge</span>
+      </div>
+
+      <!-- TOP -->
+      <div class="row g-3 mb-4 pb-4 border-bottom" style="border-color: #EFE7DC !important;">
+        <div class="col-12"><span class="small text-uppercase fw-medium" style="letter-spacing: 0.08em; color: #211F1E;">Top</span></div>
+        <div class="col-md-6"><label class="form-label small">Name</label><input type="text" name="top_name" placeholder="Leave blank for None" class="form-control rounded-0 bg-transparent" style="border-color: #D9C9BB;" /></div>
+        <div class="col-md-3"><label class="form-label small">Price (₹)</label><input type="number" step="0.01" min="0" name="top_price" class="form-control rounded-0 bg-transparent price-input" style="border-color: #D9C9BB;" /></div>
+        <div class="col-md-3"><label class="form-label small">Stock Qty</label><input type="number" name="top_qty" value="10" min="0" class="form-control rounded-0 bg-transparent" style="border-color: #D9C9BB;" /></div>
+        <div class="col-md-4"><label class="form-label small">Colour 1 Image</label><input type="file" name="top_image" accept="image/*" class="form-control rounded-0 bg-transparent" style="border-color: #D9C9BB;" /></div>
+        <div class="col-md-4"><label class="form-label small">Colour 2 Image</label><input type="file" name="top_image_2" accept="image/*" class="form-control rounded-0 bg-transparent" style="border-color: #D9C9BB;" /></div>
+        <div class="col-md-4"><label class="form-label small">Colour 3 Image</label><input type="file" name="top_image_3" accept="image/*" class="form-control rounded-0 bg-transparent" style="border-color: #D9C9BB;" /></div>
+      </div>
+
+      <!-- BOTTOM -->
+      <div class="row g-3 mb-4 pb-4 border-bottom" style="border-color: #EFE7DC !important;">
+        <div class="col-12"><span class="small text-uppercase fw-medium" style="letter-spacing: 0.08em; color: #211F1E;">Bottom</span></div>
+        <div class="col-md-6"><label class="form-label small">Name</label><input type="text" name="bottom_name" placeholder="Skirt / Trousers (blank for None)" class="form-control rounded-0 bg-transparent" style="border-color: #D9C9BB;" /></div>
+        <div class="col-md-3"><label class="form-label small">Price (₹)</label><input type="number" step="0.01" min="0" name="bottom_price" class="form-control rounded-0 bg-transparent price-input" style="border-color: #D9C9BB;" /></div>
+        <div class="col-md-3"><label class="form-label small">Stock Qty</label><input type="number" name="bottom_qty" value="10" min="0" class="form-control rounded-0 bg-transparent" style="border-color: #D9C9BB;" /></div>
+        <div class="col-md-4"><label class="form-label small">Colour 1 Image</label><input type="file" name="bottom_image" accept="image/*" class="form-control rounded-0 bg-transparent" style="border-color: #D9C9BB;" /></div>
+        <div class="col-md-4"><label class="form-label small">Colour 2 Image</label><input type="file" name="bottom_image_2" accept="image/*" class="form-control rounded-0 bg-transparent" style="border-color: #D9C9BB;" /></div>
+        <div class="col-md-4"><label class="form-label small">Colour 3 Image</label><input type="file" name="bottom_image_3" accept="image/*" class="form-control rounded-0 bg-transparent" style="border-color: #D9C9BB;" /></div>
+      </div>
+
+      <!-- ACCESSORIES -->
+      <div class="row g-3 mb-4 pb-4 border-bottom" style="border-color: #EFE7DC !important;">
+        <div class="col-12"><span class="small text-uppercase fw-medium" style="letter-spacing: 0.08em; color: #211F1E;">Accessories</span></div>
+        <div class="col-md-6"><label class="form-label small">Name</label><input type="text" name="accessories_name" placeholder="Bag / Scarf / Belt (blank for None)" class="form-control rounded-0 bg-transparent" style="border-color: #D9C9BB;" /></div>
+        <div class="col-md-3"><label class="form-label small">Price (₹)</label><input type="number" step="0.01" min="0" name="accessories_price" class="form-control rounded-0 bg-transparent price-input" style="border-color: #D9C9BB;" /></div>
+        <div class="col-md-3"><label class="form-label small">Stock Qty</label><input type="number" name="accessories_qty" value="10" min="0" class="form-control rounded-0 bg-transparent" style="border-color: #D9C9BB;" /></div>
+        <div class="col-md-4"><label class="form-label small">Colour 1 Image</label><input type="file" name="accessories_image" accept="image/*" class="form-control rounded-0 bg-transparent" style="border-color: #D9C9BB;" /></div>
+        <div class="col-md-4"><label class="form-label small">Colour 2 Image</label><input type="file" name="accessories_image_2" accept="image/*" class="form-control rounded-0 bg-transparent" style="border-color: #D9C9BB;" /></div>
+        <div class="col-md-4"><label class="form-label small">Colour 3 Image</label><input type="file" name="accessories_image_3" accept="image/*" class="form-control rounded-0 bg-transparent" style="border-color: #D9C9BB;" /></div>
+      </div>
+
+      <!-- FOOTWEAR -->
+      <div class="row g-3 mb-4 pb-4 border-bottom" style="border-color: #EFE7DC !important;">
+        <div class="col-12"><span class="small text-uppercase fw-medium" style="letter-spacing: 0.08em; color: #211F1E;">Footwear</span></div>
+        <div class="col-md-6"><label class="form-label small">Name</label><input type="text" name="footwear_name" placeholder="Heels / Flats / Boots (blank for None)" class="form-control rounded-0 bg-transparent" style="border-color: #D9C9BB;" /></div>
+        <div class="col-md-3"><label class="form-label small">Price (₹)</label><input type="number" step="0.01" min="0" name="footwear_price" class="form-control rounded-0 bg-transparent price-input" style="border-color: #D9C9BB;" /></div>
+        <div class="col-md-3"><label class="form-label small">Stock Qty</label><input type="number" name="footwear_qty" value="10" min="0" class="form-control rounded-0 bg-transparent" style="border-color: #D9C9BB;" /></div>
+        <div class="col-md-4"><label class="form-label small">Colour 1 Image</label><input type="file" name="footwear_image" accept="image/*" class="form-control rounded-0 bg-transparent" style="border-color: #D9C9BB;" /></div>
+        <div class="col-md-4"><label class="form-label small">Colour 2 Image</label><input type="file" name="footwear_image_2" accept="image/*" class="form-control rounded-0 bg-transparent" style="border-color: #D9C9BB;" /></div>
+        <div class="col-md-4"><label class="form-label small">Colour 3 Image</label><input type="file" name="footwear_image_3" accept="image/*" class="form-control rounded-0 bg-transparent" style="border-color: #D9C9BB;" /></div>
+      </div>
+
+      <!-- JEWELLERY -->
+      <div class="row g-3 mb-4 pb-3">
+        <div class="col-12"><span class="small text-uppercase fw-medium" style="letter-spacing: 0.08em; color: #211F1E;">Jewellery</span></div>
+        <div class="col-md-6"><label class="form-label small">Name</label><input type="text" name="jewellery_name" placeholder="Earrings / Necklace (blank for None)" class="form-control rounded-0 bg-transparent" style="border-color: #D9C9BB;" /></div>
+        <div class="col-md-3"><label class="form-label small">Price (₹)</label><input type="number" step="0.01" min="0" name="jewellery_price" class="form-control rounded-0 bg-transparent price-input" style="border-color: #D9C9BB;" /></div>
+        <div class="col-md-3"><label class="form-label small">Stock Qty</label><input type="number" name="jewellery_qty" value="10" min="0" class="form-control rounded-0 bg-transparent" style="border-color: #D9C9BB;" /></div>
+        <div class="col-md-4"><label class="form-label small">Colour 1 Image</label><input type="file" name="jewellery_image" accept="image/*" class="form-control rounded-0 bg-transparent" style="border-color: #D9C9BB;" /></div>
+        <div class="col-md-4"><label class="form-label small">Colour 2 Image</label><input type="file" name="jewellery_image_2" accept="image/*" class="form-control rounded-0 bg-transparent" style="border-color: #D9C9BB;" /></div>
+        <div class="col-md-4"><label class="form-label small">Colour 3 Image</label><input type="file" name="jewellery_image_3" accept="image/*" class="form-control rounded-0 bg-transparent" style="border-color: #D9C9BB;" /></div>
+      </div>
+
+      <div class="d-flex justify-content-between align-items-center p-3 mb-3 border" style="background: #F5EFE6; border-color: #D9C9BB !important;">
+        <span class="small text-uppercase" style="letter-spacing: 0.08em; color: #9E8C84;">Complete Look Total (Preview)</span>
+        <span class="h5 fw-normal mb-0" id="liveBundleTotal" style="color: #211F1E;">₹0.00</span>
+      </div>
+
+      <button type="submit" class="btn w-100 rounded-0 py-3 text-uppercase small" style="background: #211F1E; color: #FAF8F5; letter-spacing: 0.12em;">
+        Publish Look to Shop
+      </button>
+    </form>
+
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.preview-input').forEach((input) => {
+      input.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        const img = document.getElementById(input.dataset.preview);
+        if (file && img) {
+          img.src = URL.createObjectURL(file);
+          img.classList.remove('d-none');
+        }
+      });
+    });
+
+    const priceInputs = document.querySelectorAll('.price-input');
+    const totalEl = document.getElementById('liveBundleTotal');
+    function updateTotal() {
+      let sum = 0;
+      priceInputs.forEach((inp) => {
+        const val = parseFloat(inp.value);
+        if (!Number.isNaN(val) && val > 0) sum += val;
+      });
+      if (totalEl) totalEl.textContent = `₹${sum.toFixed(2)}`;
+    }
+    priceInputs.forEach((inp) => {
+      inp.addEventListener('input', updateTotal);
+      inp.addEventListener('change', updateTotal);
+    });
+    updateTotal();
+  });
+</script>
+{% endblock %}

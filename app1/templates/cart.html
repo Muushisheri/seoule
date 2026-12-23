@@ -1,0 +1,103 @@
+{% extends 'master.html' %}
+
+{% block title %}Your Bag — SEOULÉ.{% endblock %}
+
+{% block content %}
+<div class="min-vh-100" style="padding: 100px 16px 60px; background: #F5EFE6;">
+  <div class="container" style="max-width: 960px;">
+
+    <div class="d-flex justify-content-between align-items-end mb-4 pb-3 border-bottom" style="border-color: #D9C9BB !important;">
+      <div>
+        <h2 class="h3 fw-light mb-1" style="color: #211F1E; letter-spacing: 0.04em;">Your Bag</h2>
+        <p class="small mb-0" style="color: #9E8C84;">
+          {% if items %}{{ items|length }} item{{ items|length|pluralize }} in your bag{% else %}Your shopping bag is currently empty{% endif %}
+        </p>
+      </div>
+      <a href="{% url 'products' %}" class="small text-decoration-none text-uppercase" style="color: #211F1E; letter-spacing: 0.08em; border-bottom: 1px solid #211F1E;">
+        Continue Shopping
+      </a>
+    </div>
+
+    {% if items %}
+    <div class="row g-4">
+      <div class="col-lg-8">
+        {% for item in items %}
+        <div class="d-flex align-items-center p-3 mb-3 border" style="background: #FAF8F5; border-color: #D9C9BB !important;">
+
+          <div style="width: 90px; height: 115px; flex-shrink: 0; overflow: hidden; background: #EFE7DC;">
+            {% if item.selected_image %}
+              <img src="{{ item.selected_image }}" alt="{{ item.product.name }}" class="w-100 h-100" style="object-fit: cover;" />
+            {% elif item.product.image %}
+              <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" class="w-100 h-100" style="object-fit: cover;" />
+            {% else %}
+              <div class="w-100 h-100 d-flex align-items-center justify-content-center small" style="color: #9E8C84;">No Image</div>
+            {% endif %}
+          </div>
+
+          <div class="flex-grow-1 px-3">
+            <div class="small text-uppercase mb-1" style="color: #9E8C84; letter-spacing: 0.06em; font-size: 0.7rem;">
+              {{ item.product.category }}{% if item.selected_color %} &middot; {{ item.selected_color }}{% endif %}
+            </div>
+            <h5 class="h6 mb-1 fw-normal" style="color: #211F1E;">{{ item.product.name }}</h5>
+            <div class="small mb-3" style="color: #9E8C84;">₹{{ item.product.price }} each</div>
+
+            <div class="d-flex align-items-center gap-3">
+              <div class="d-inline-flex align-items-center border" style="border-color: #D9C9BB !important;">
+                <a href="{% url 'decrease_cart' item.id %}" class="px-2 py-1 text-decoration-none" style="color: #211F1E;">&minus;</a>
+                <span class="px-3 py-1 small border-start border-end" style="border-color: #D9C9BB !important; color: #211F1E;">{{ item.qty }}</span>
+                <a href="{% url 'increase_cart' item.id %}" class="px-2 py-1 text-decoration-none" style="color: #211F1E;">+</a>
+              </div>
+
+              <a href="{% url 'remove_from_cart' item.id %}" class="small text-decoration-none" style="color: #9E8C84; border-bottom: 1px solid #9E8C84;">
+                Remove
+              </a>
+            </div>
+          </div>
+
+          <div class="text-end" style="min-width: 85px;">
+            <div class="fw-medium" style="color: #211F1E;">₹{{ item.subtotal }}</div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="col-lg-4">
+        <div class="p-4 border" style="background: #FAF8F5; border-color: #D9C9BB !important;">
+          <h3 class="h6 text-uppercase mb-4" style="letter-spacing: 0.1em; color: #211F1E;">Order Summary</h3>
+
+          <div class="d-flex justify-content-between small mb-2" style="color: #9E8C84;">
+            <span>Subtotal</span>
+            <span style="color: #211F1E;">₹{{ total }}</span>
+          </div>
+          <div class="d-flex justify-content-between small mb-3" style="color: #9E8C84;">
+            <span>Shipping</span>
+            <span style="color: #211F1E;">Free</span>
+          </div>
+
+          <hr style="border-color: #D9C9BB;" />
+
+          <div class="d-flex justify-content-between fw-medium mb-4" style="color: #211F1E;">
+            <span>Total</span>
+            <span>₹{{ total }}</span>
+          </div>
+
+          <a href="{% url 'checkout' %}" class="btn w-100 rounded-0 py-2 text-uppercase small" style="background: #211F1E; color: #FAF8F5; letter-spacing: 0.1em;">
+            Proceed to Checkout
+          </a>
+        </div>
+      </div>
+    </div>
+
+    {% else %}
+    <div class="text-center py-5 border" style="background: #FAF8F5; border-color: #D9C9BB !important;">
+      <p class="h5 fw-light mb-2" style="color: #211F1E;">Your bag is empty</p>
+      <p class="small mb-4" style="color: #9E8C84;">Explore our minimal Korean-inspired silhouettes to find your look.</p>
+      <a href="{% url 'products' %}" class="btn rounded-0 px-4 py-2 text-uppercase small" style="background: #211F1E; color: #FAF8F5; letter-spacing: 0.1em;">
+        Explore Looks
+      </a>
+    </div>
+    {% endif %}
+
+  </div>
+</div>
+{% endblock %}

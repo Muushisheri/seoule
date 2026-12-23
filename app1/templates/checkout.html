@@ -1,0 +1,105 @@
+{% extends 'master.html' %}
+
+{% block title %}Checkout — SEOULÉ.{% endblock %}
+
+{% block content %}
+<div class="min-vh-100" style="padding: 100px 16px 60px; background: #F5EFE6;">
+  <div class="container" style="max-width: 960px;">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-end mb-4 pb-3 border-bottom" style="border-color: #D9C9BB !important;">
+      <div>
+        <h2 class="h3 fw-light mb-1" style="color: #211F1E; letter-spacing: 0.04em;">Checkout</h2>
+        <p class="small mb-0" style="color: #9E8C84;">Enter your delivery details to place your order.</p>
+      </div>
+      <a href="{% url 'cart' %}" class="small text-decoration-none text-uppercase" style="color: #211F1E; letter-spacing: 0.08em; border-bottom: 1px solid #211F1E;">
+        &larr; Back to Bag
+      </a>
+    </div>
+
+    {% if items %}
+    <div class="row g-4">
+      <!-- Shipping Form -->
+      <div class="col-lg-7">
+        <div class="p-4 p-md-5 border" style="background: #FAF8F5; border-color: #D9C9BB !important;">
+          <h3 class="h6 text-uppercase mb-4" style="letter-spacing: 0.1em; color: #211F1E;">Shipping Details</h3>
+
+          <form method="POST">
+            {% csrf_token %}
+            <div class="mb-3">
+              <label class="form-label small text-uppercase" style="letter-spacing: 0.06em;">Full Name</label>
+              <input type="text" name="full_name" value="{{ request.session.customer_name }}" class="form-control rounded-0 bg-transparent" style="border-color: #D9C9BB;" required />
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label small text-uppercase" style="letter-spacing: 0.06em;">Phone Number</label>
+              <input type="tel" name="phone" class="form-control rounded-0 bg-transparent" style="border-color: #D9C9BB;" placeholder="+91 98765 43210" required />
+            </div>
+
+            <div class="mb-4">
+              <label class="form-label small text-uppercase" style="letter-spacing: 0.06em;">Delivery Address</label>
+              <textarea name="address" rows="4" class="form-control rounded-0 bg-transparent" style="border-color: #D9C9BB;" placeholder="House name, street, city, district, pincode..." required></textarea>
+            </div>
+
+            <div class="mb-4 p-3 border" style="border-color: #D9C9BB !important; background: #F5EFE6;">
+              <div class="small text-uppercase mb-1" style="letter-spacing: 0.06em; color: #211F1E;">Payment Method</div>
+              <div class="small" style="color: #9E8C84;">Cash on Delivery (COD)</div>
+            </div>
+
+            <button type="submit" class="btn w-100 rounded-0 py-2 text-uppercase small" style="background: #211F1E; color: #FAF8F5; letter-spacing: 0.1em;">
+              Place Order &middot; ₹{{ total }}
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Order Summary -->
+      <div class="col-lg-5">
+        <div class="p-4 border" style="background: #FAF8F5; border-color: #D9C9BB !important;">
+          <h3 class="h6 text-uppercase mb-4" style="letter-spacing: 0.1em; color: #211F1E;">Your Order</h3>
+
+          {% for item in items %}
+          <div class="d-flex align-items-center justify-content-between mb-3 pb-3 border-bottom" style="border-color: #E7DDD3 !important;">
+            <div class="d-flex align-items-center gap-3">
+              <div style="width: 56px; height: 70px; overflow: hidden; background: #EFE7DC; flex-shrink: 0;">
+                {% if item.product.image %}
+                  <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" class="w-100 h-100" style="object-fit: cover;" />
+                {% endif %}
+              </div>
+              <div>
+                <div class="small fw-medium" style="color: #211F1E;">{{ item.product.name }}</div>
+                <div class="small" style="color: #9E8C84;">Qty: {{ item.qty }}</div>
+              </div>
+            </div>
+            <div class="small fw-medium" style="color: #211F1E;">₹{{ item.subtotal }}</div>
+          </div>
+          {% endfor %}
+
+          <div class="d-flex justify-content-between small mb-2" style="color: #9E8C84;">
+            <span>Subtotal</span>
+            <span style="color: #211F1E;">₹{{ total }}</span>
+          </div>
+          <div class="d-flex justify-content-between small mb-3" style="color: #9E8C84;">
+            <span>Shipping</span>
+            <span style="color: #211F1E;">Free</span>
+          </div>
+          <hr style="border-color: #D9C9BB;" />
+          <div class="d-flex justify-content-between fw-medium" style="color: #211F1E;">
+            <span>Total</span>
+            <span>₹{{ total }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% else %}
+    <div class="text-center py-5 border" style="background: #FAF8F5; border-color: #D9C9BB !important;">
+      <p class="h5 fw-light mb-2" style="color: #211F1E;">No items to checkout</p>
+      <a href="{% url 'products' %}" class="btn rounded-0 px-4 py-2 text-uppercase small mt-2" style="background: #211F1E; color: #FAF8F5; letter-spacing: 0.1em;">
+        Explore Looks
+      </a>
+    </div>
+    {% endif %}
+
+  </div>
+</div>
+{% endblock %}

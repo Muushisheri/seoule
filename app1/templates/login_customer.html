@@ -1,0 +1,260 @@
+{% extends 'master.html' %}
+
+{% block title %}Sign In — SEOULÉ.{% endblock %}
+
+{% block content %}
+<style>
+  .auth-shell {
+    min-height: 100vh;
+    padding: 104px 16px 64px;
+    background: radial-gradient(circle at 88% 18%, #EFE7DC 0%, #F5EFE6 52%, #EDE3D5 100%);
+    display: flex;
+    align-items: center;
+  }
+
+  .auth-card {
+    background: #FAF8F5;
+    border: 1px solid #D9C9BB;
+    box-shadow: 0 24px 60px rgba(33, 31, 30, 0.08);
+    overflow: hidden;
+    animation: authCardIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .auth-visual {
+    background: linear-gradient(160deg, #392018 0%, #211F1E 100%);
+    color: #FAF8F5;
+    position: relative;
+    overflow: hidden;
+    padding: 44px 36px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .auth-orb {
+    position: absolute;
+    width: 240px;
+    height: 240px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(244, 233, 216, 0.2) 0%, transparent 70%);
+    bottom: -65px;
+    left: -65px;
+    animation: orbFloat 8s ease-in-out infinite alternate;
+    pointer-events: none;
+  }
+
+  .auth-stagger {
+    opacity: 0;
+    transform: translateY(14px);
+    animation: fieldReveal 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  .auth-stagger:nth-child(1) { animation-delay: 0.12s; }
+  .auth-stagger:nth-child(2) { animation-delay: 0.20s; }
+  .auth-stagger:nth-child(3) { animation-delay: 0.28s; }
+  .auth-stagger:nth-child(4) { animation-delay: 0.36s; }
+
+  .field-wrap {
+    position: relative;
+  }
+
+  .auth-input {
+    border: 1px solid #D9C9BB !important;
+    background: #FFFFFF !important;
+    color: #211F1E !important;
+    padding: 11px 14px !important;
+    transition: transform 0.2s ease, border-color 0.25s ease, box-shadow 0.25s ease !important;
+  }
+
+  .auth-input:focus {
+    transform: translateY(-1px);
+    border-color: #211F1E !important;
+    box-shadow: 0 8px 20px rgba(33, 31, 30, 0.06) !important;
+  }
+
+  .field-wrap::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: #211F1E;
+    transform: scaleX(0);
+    transform-origin: center;
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+
+  .field-wrap:focus-within::after {
+    transform: scaleX(1);
+  }
+
+  .btn-auth {
+    position: relative;
+    overflow: hidden;
+    background: #211F1E;
+    color: #FAF8F5;
+    border: 1px solid #211F1E;
+    letter-spacing: 0.14em;
+    transition: transform 0.2s ease, box-shadow 0.25s ease, background 0.25s ease;
+  }
+
+  .btn-auth::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -110%;
+    width: 75%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(250, 248, 245, 0.22), transparent);
+    transform: skewX(-20deg);
+    transition: left 0.6s ease;
+  }
+
+  .btn-auth:hover {
+    background: #392018;
+    border-color: #392018;
+    color: #FAF8F5;
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px rgba(33, 31, 30, 0.18);
+  }
+
+  .btn-auth:hover::before {
+    left: 130%;
+  }
+
+  .btn-auth:active {
+    transform: translateY(0) scale(0.99);
+  }
+
+  .toggle-pass-btn {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    color: #9E8C84;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    z-index: 3;
+  }
+
+  .toggle-pass-btn:hover {
+    color: #211F1E;
+  }
+
+  @keyframes authCardIn {
+    from { opacity: 0; transform: translateY(22px) scale(0.985); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  @keyframes fieldReveal {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes orbFloat {
+    from { transform: translate(0, 0) scale(1); }
+    to { transform: translate(18px, -20px) scale(1.12); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .auth-card, .auth-orb, .auth-stagger, .btn-auth::before, .field-wrap::after {
+      animation: none !important;
+      transition: none !important;
+      opacity: 1 !important;
+      transform: none !important;
+    }
+  }
+</style>
+
+<div class="auth-shell">
+  <div class="container" style="max-width: 840px;">
+    <div class="row g-0 auth-card">
+
+      <div class="col-md-5 auth-visual order-md-2">
+        <div class="auth-orb"></div>
+        <div>
+          <div class="small text-uppercase mb-2" style="letter-spacing: 0.18em; color: #D9C9BB; font-size: 0.68rem;">Welcome Back</div>
+          <h2 class="h3 fw-light mb-3" style="line-height: 1.25;">Continue your lookbook edit.</h2>
+          <p class="small mb-0" style="color: #E7DDD3; line-height: 1.65;">
+            Access your saved bag variants, finish checkout, and review past orders.
+          </p>
+        </div>
+        <div class="small pt-4 mt-4 border-top" style="border-color: rgba(217, 201, 187, 0.25) !important; color: #D9C9BB;">
+          New to SEOULÉ.?
+          <a href="{% url 'register_customer' %}" class="text-white ms-1" style="text-underline-offset: 3px;">Create account &rarr;</a>
+        </div>
+      </div>
+
+      <div class="col-md-7 p-4 p-md-5 order-md-1">
+        <div class="auth-stagger mb-4">
+          <div class="small text-uppercase" style="color: #9E8C84; letter-spacing: 0.14em; font-size: 0.68rem;">Customer Account</div>
+          <h1 class="h4 fw-light mb-0" style="color: #211F1E;">Sign In</h1>
+        </div>
+
+        {% if error %}
+          <div class="alert alert-warning rounded-0 small auth-stagger">{{ error }}</div>
+        {% endif %}
+        {% if messages %}
+          {% for message in messages %}
+            <div class="alert alert-warning rounded-0 small auth-stagger">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+
+        <form method="post" novalidate>
+          {% csrf_token %}
+
+          <div class="mb-3 auth-stagger">
+            <label class="form-label small text-uppercase" style="letter-spacing: 0.08em;">Email</label>
+            <div class="field-wrap">
+              <input
+                type="email"
+                name="email"
+                class="form-control rounded-0 auth-input"
+                placeholder="you@example.com"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="mb-4 auth-stagger">
+            <label class="form-label small text-uppercase" style="letter-spacing: 0.08em;">Password</label>
+            <div class="field-wrap">
+              <input
+                type="password"
+                name="password"
+                id="loginCustomerPass"
+                class="form-control rounded-0 auth-input pe-5"
+                required
+              />
+              <button type="button" class="toggle-pass-btn" data-target="loginCustomerPass">Show</button>
+            </div>
+          </div>
+
+          <div class="auth-stagger">
+            <button type="submit" class="btn btn-auth w-100 rounded-0 py-3 text-uppercase small">
+              Sign In
+            </button>
+          </div>
+        </form>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('.toggle-pass-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const input = document.getElementById(btn.dataset.target);
+      if (!input) return;
+      const isHidden = input.type === 'password';
+      input.type = isHidden ? 'text' : 'password';
+      btn.textContent = isHidden ? 'Hide' : 'Show';
+    });
+  });
+</script>
+{% endblock %}
