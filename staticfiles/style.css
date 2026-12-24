@@ -1,0 +1,214 @@
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  background-color: #F5EFE6; /* Ivory Cream */
+  color: #211F1E;
+  overflow-x: hidden;
+}
+
+.navbar-minimal {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 20;
+  background: transparent;
+}
+
+.brand-logo {
+  font-weight: 600;
+  font-size: 1.05rem;
+  letter-spacing: 0.08em;
+  color: #211F1E;
+}
+
+.nav-links a {
+  text-decoration: none;
+  color: #211F1E;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  opacity: 0.8;
+}
+.nav-links a:hover { opacity: 1; }
+
+.lookbook-viewport {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  position: relative;
+}
+
+.lookbook-stage {
+  flex: 1;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bg-watermark {
+  position: absolute;
+  font-size: clamp(6rem, 22vw, 18rem);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: rgba(216, 180, 180, 0.35); /* Soft Dusty Pink */
+  user-select: none;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.models-track {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2.5rem;
+  height: 76vh;
+}
+
+.model-item {
+  height: 62vh;
+  cursor: pointer;
+  opacity: 0.65;
+  transform: scale(0.92);
+  transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.model-item img {
+  height: 100%;
+  width: auto;
+  object-fit: contain;
+  border-radius: 6px;
+}
+.model-item.active {
+  height: 74vh;
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* When panel opens, show only the active model */
+.lookbook-viewport.panel-open .model-item:not(.active) {
+  display: none;
+}
+.lookbook-viewport.panel-open .stage-caption,
+.lookbook-viewport.panel-open .thumb-strip {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.stage-caption {
+  position: absolute;
+  bottom: 24px;
+  left: 28px;
+  z-index: 5;
+  transition: opacity 0.25s ease;
+}
+.caption-title { font-size: 1.05rem; font-weight: 500; margin: 0; }
+.caption-sub { font-size: 0.72rem; color: #9E8C84; margin: 2px 0 0; }
+
+.thumb-strip {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  display: flex;
+  gap: 8px;
+  background: rgba(250, 248, 245, 0.85);
+  padding: 6px;
+  border-radius: 4px;
+  transition: opacity 0.25s ease;
+}
+.thumb-btn {
+  border: 1px solid transparent;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  width: 34px;
+  height: 44px;
+  overflow: hidden;
+  opacity: 0.6;
+}
+.thumb-btn.active { border-color: #211F1E; opacity: 1; }
+.thumb-btn img { width: 100%; height: 100%; object-fit: cover; }
+
+/* Right Panel */
+.look-panel {
+  width: 0;
+  overflow: hidden;
+  background: #141312;
+  color: #FAF8F5;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.lookbook-viewport.panel-open .look-panel {
+  width: 360px;
+  padding: 28px;
+}
+
+.panel-title { font-size: 1.1rem; font-weight: 400; }
+.btn-close-panel {
+  background: transparent;
+  border: none;
+  color: #FAF8F5;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.panel-thumb { width: 46px; height: 58px; object-fit: cover; border-radius: 2px; }
+.panel-sub { font-size: 0.72rem; color: #9E8C84; }
+.btn-plus {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  border: 1px solid rgba(250,248,245,0.3);
+  background: transparent;
+  color: #FAF8F5;
+  cursor: pointer;
+}
+.btn-add-full {
+  background: #FAF8F5;
+  color: #141312;
+  border: none;
+  padding: 12px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+@media (max-width: 768px) {
+  .lookbook-viewport.panel-open .look-panel {
+    position: fixed;
+    inset: auto 0 0 0;
+    width: 100%;
+    height: 62vh;
+    z-index: 30;
+  }
+}
+/* Slide-in Right Panel (Default Hidden) */
+.look-panel {
+  position: fixed;
+  top: 76px;
+  right: -450px !important;   /* Default hidden outside screen */
+  width: 390px;
+  max-width: 92vw;
+  height: calc(100vh - 76px);
+  background: #F4E9D8 !important;   /* Warm Cream — no black */
+  color: #392018 !important;
+  border-left: 1px solid rgba(57, 32, 24, 0.16);
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  z-index: 950;
+  box-shadow: -12px 0 36px rgba(57, 32, 24, 0.12);
+  transition: right 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Open state when model is clicked */
+.lookbook-viewport.panel-open .look-panel {
+  right: 0 !important;
+}
