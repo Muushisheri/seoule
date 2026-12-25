@@ -15,21 +15,29 @@ def _upload_image(file_obj, folder):
     return result.get('secure_url', '')
 
 
+def _safe_media_url(field_file):
+    if not field_file:
+        return ''
+    try:
+        return field_file.url
+    except Exception:
+        return ''
+
+
 def _get_look_urls(look):
-    c1 = look.color_1_url or (look.color_1_image.url if look.color_1_image else '')
-    c2 = look.color_2_url or (look.color_2_image.url if look.color_2_image else '')
-    c3 = look.color_3_url or (look.color_3_image.url if look.color_3_image else '')
+    c1 = look.color_1_url or _safe_media_url(look.color_1_image)
+    c2 = look.color_2_url or _safe_media_url(look.color_2_image)
+    c3 = look.color_3_url or _safe_media_url(look.color_3_image)
     return c1, c2, c3
 
 
 def _get_product_urls(product):
-    p1 = product.image_url or (product.image.url if product.image else '')
-    p2 = product.image_2_url or (product.image_2.url if product.image_2 else '')
-    p3 = product.image_3_url or (product.image_3.url if product.image_3 else '')
+    p1 = product.image_url or _safe_media_url(product.image)
+    p2 = product.image_2_url or _safe_media_url(product.image_2)
+    p3 = product.image_3_url or _safe_media_url(product.image_3)
     return p1, p2, p3
 
 
-# ---------------- MAIN PAGES ----------------
 def home(request):
     return render(request, 'home.html')
 
@@ -50,7 +58,6 @@ def shop(request):
     return render(request, 'shop.html', {'looks': looks})
 
 
-# ---------------- CUSTOMER ----------------
 def register_customer(request):
     if request.method == 'POST':
         name = request.POST.get('name', '').strip()
@@ -260,7 +267,6 @@ def my_orders(request):
     return render(request, 'orders.html', {'orders': orders})
 
 
-# ---------------- SELLER ----------------
 def register_seller(request):
     if request.method == 'POST':
         name = (request.POST.get('name') or request.POST.get('shop_name') or '').strip()
