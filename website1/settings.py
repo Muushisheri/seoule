@@ -139,6 +139,5 @@ STORAGES = {
 CLOUDINARY_STORAGE = {
     'CLOUD_NAME': 'msfvgad',
     'API_KEY': '352729613824622',
-    'API_SECRET': 'IBUxAlFIAwpW22ny4wML55ehPlg',
-    secure=True,
+    'API_SECRET': 'IBUxA1FIAwpW22ny4wML55ehP1g',
 }
