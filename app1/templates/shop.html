@@ -59,19 +59,13 @@
 
     <div class="models-track">
       <div class="model-item" data-word="{{ look.color_1_name }}" data-index="0">
-        {% if look.color_1_image %}
-          <img src="{{ look.color_1_image.url }}" alt="{{ look.color_1_name }}" />
-        {% endif %}
+        {% if look.c1_src %}<img src="{{ look.c1_src }}" alt="{{ look.color_1_name }}" />{% endif %}
       </div>
       <div class="model-item active" data-word="{{ look.color_2_name }}" data-index="1">
-        {% if look.color_2_image %}
-          <img src="{{ look.color_2_image.url }}" alt="{{ look.color_2_name }}" />
-        {% endif %}
+        {% if look.c2_src %}<img src="{{ look.c2_src }}" alt="{{ look.color_2_name }}" />{% endif %}
       </div>
       <div class="model-item" data-word="{{ look.color_3_name }}" data-index="2">
-        {% if look.color_3_image %}
-          <img src="{{ look.color_3_image.url }}" alt="{{ look.color_3_name }}" />
-        {% endif %}
+        {% if look.c3_src %}<img src="{{ look.c3_src }}" alt="{{ look.color_3_name }}" />{% endif %}
       </div>
     </div>
 
@@ -82,13 +76,13 @@
 
     <div class="thumb-strip">
       <button type="button" class="thumb-btn" data-word="{{ look.color_1_name }}" data-index="0">
-        {% if look.color_1_image %}<img src="{{ look.color_1_image.url }}" alt="Look 1" />{% endif %}
+        {% if look.c1_src %}<img src="{{ look.c1_src }}" alt="Look 1" />{% endif %}
       </button>
       <button type="button" class="thumb-btn active" data-word="{{ look.color_2_name }}" data-index="1">
-        {% if look.color_2_image %}<img src="{{ look.color_2_image.url }}" alt="Look 2" />{% endif %}
+        {% if look.c2_src %}<img src="{{ look.c2_src }}" alt="Look 2" />{% endif %}
       </button>
       <button type="button" class="thumb-btn" data-word="{{ look.color_3_name }}" data-index="2">
-        {% if look.color_3_image %}<img src="{{ look.color_3_image.url }}" alt="Look 3" />{% endif %}
+        {% if look.c3_src %}<img src="{{ look.c3_src }}" alt="Look 3" />{% endif %}
       </button>
     </div>
   </div>
@@ -109,13 +103,13 @@
       {% for item in look.items.all %}
       <div class="panel-item d-flex align-items-center justify-content-between pb-3 border-bottom" style="border-color: #E7DDD3 !important;">
         <div class="d-flex align-items-center gap-3">
-          {% if item.image or item.image_2 or item.image_3 %}
+          {% if item.default_src %}
             <img
-              src="{% if item.image_2 %}{{ item.image_2.url }}{% elif item.image %}{{ item.image.url }}{% else %}{{ item.image_3.url }}{% endif %}"
+              src="{{ item.default_src }}"
               class="panel-thumb"
-              data-img-0="{% if item.image %}{{ item.image.url }}{% elif item.image_2 %}{{ item.image_2.url }}{% else %}{{ item.image_3.url }}{% endif %}"
-              data-img-1="{% if item.image_2 %}{{ item.image_2.url }}{% elif item.image %}{{ item.image.url }}{% else %}{{ item.image_3.url }}{% endif %}"
-              data-img-2="{% if item.image_3 %}{{ item.image_3.url }}{% elif item.image %}{{ item.image.url }}{% else %}{{ item.image_2.url }}{% endif %}"
+              data-img-0="{{ item.p1_src|default:item.default_src }}"
+              data-img-1="{{ item.p2_src|default:item.default_src }}"
+              data-img-2="{{ item.p3_src|default:item.default_src }}"
               alt="{{ item.name }}"
             />
           {% endif %}
