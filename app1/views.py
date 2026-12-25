@@ -1,10 +1,32 @@
 import logging
 from decimal import Decimal, InvalidOperation
+import cloudinary.uploader
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.hashers import make_password, check_password
 from .models import Customer, Seller, Look, Product, Cart, Order
 
 logger = logging.getLogger(__name__)
+
+
+def _upload_image(file_obj, folder):
+    if not file_obj:
+        return ''
+    result = cloudinary.uploader.upload(file_obj, folder=folder)
+    return result.get('secure_url', '')
+
+
+def _get_look_urls(look):
+    c1 = look.color_1_url or (look.color_1_image.url if look.color_1_image else '')
+    c2 = look.color_2_url or (look.color_2_image.url if look.color_2_image else '')
+    c3 = look.color_3_url or (look.color_3_image.url if look.color_3_image else '')
+    return c1, c2, c3
+
+
+def _get_product_urls(product):
+    p1 = product.image_url or (product.image.url if product.image else '')
+    p2 = product.image_2_url or (product.image_2.url if product.image_2 else '')
+    p3 = product.image_3_url or (product.image_3.url if product.image_3 else '')
+    return p1, p2, p3
 
 
 # ---------------- MAIN PAGES ----------------
@@ -13,7 +35,18 @@ def home(request):
 
 
 def shop(request):
-    looks = Look.objects.all().prefetch_related('items').order_by('-id')
+    looks = list(Look.objects.all().prefetch_related('items').order_by('-id'))
+    for look in looks:
+        c1, c2, c3 = _get_look_urls(look)
+        look.c1_src = c1
+        look.c2_src = c2
+        look.c3_src = c3
+        for item in look.items.all():
+            p1, p2, p3 = _get_product_urls(item)
+            item.p1_src = p1
+            item.p2_src = p2
+            item.p3_src = p3
+            item.default_src = p2 or p1 or p3
     return render(request, 'shop.html', {'looks': looks})
 
 
@@ -64,16 +97,18 @@ def logout_customer(request):
 
 def _resolve_color_variant(product, color_idx):
     look = product.look
+    p1, p2, p3 = _get_product_urls(product)
+
     if color_idx == '0':
-        img = product.image or product.image_2 or product.image_3
+        img = p1 or p2 or p3
         col = (look.color_1_name if look else '') or 'Color 1'
     elif color_idx == '2':
-        img = product.image_3 or product.image_2 or product.image
+        img = p3 or p2 or p1
         col = (look.color_3_name if look else '') or 'Color 3'
     else:
-        img = product.image_2 or product.image or product.image_3
+        img = p2 or p1 or p3
         col = (look.color_2_name if look else '') or 'Color 2'
-    return img.url if img else '', col
+    return img, col
 
 
 def add_to_cart(request, product_id):
@@ -300,15 +335,19 @@ def add_product(request):
 
     if request.method == 'POST':
         try:
+            c1_url = _upload_image(request.FILES.get('color_1_image'), 'seoule/looks')
+            c2_url = _upload_image(request.FILES.get('color_2_image'), 'seoule/looks')
+            c3_url = _upload_image(request.FILES.get('color_3_image'), 'seoule/looks')
+
             look = Look.objects.create(
                 seller_id=seller_id,
                 title=request.POST.get('look_title', '').strip(),
                 color_1_name=request.POST.get('color_1_name', 'ROSE').strip().upper(),
-                color_1_image=request.FILES.get('color_1_image'),
+                color_1_url=c1_url,
                 color_2_name=request.POST.get('color_2_name', 'BEIGE').strip().upper(),
-                color_2_image=request.FILES.get('color_2_image'),
+                color_2_url=c2_url,
                 color_3_name=request.POST.get('color_3_name', 'NOIR').strip().upper(),
-                color_3_image=request.FILES.get('color_3_image'),
+                color_3_url=c3_url,
             )
 
             pieces = [
@@ -332,6 +371,10 @@ def add_product(request):
                 except (InvalidOperation, ValueError):
                     continue
 
+                p1_url = _upload_image(request.FILES.get(f'{prefix}_image'), 'seoule/products')
+                p2_url = _upload_image(request.FILES.get(f'{prefix}_image_2'), 'seoule/products')
+                p3_url = _upload_image(request.FILES.get(f'{prefix}_image_3'), 'seoule/products')
+
                 Product.objects.create(
                     seller_id=seller_id,
                     look=look,
@@ -339,9 +382,9 @@ def add_product(request):
                     category=category,
                     price=price_val,
                     quantity=qty_val,
-                    image=request.FILES.get(f'{prefix}_image'),
-                    image_2=request.FILES.get(f'{prefix}_image_2'),
-                    image_3=request.FILES.get(f'{prefix}_image_3'),
+                    image_url=p1_url,
+                    image_2_url=p2_url,
+                    image_3_url=p3_url,
                 )
 
             return redirect('products')
@@ -355,9 +398,3 @@ def add_product(request):
             )
 
     return render(request, 'add_product.html')
-
-def _upload_to_cloudinary(file_obj, folder):
-    if not file_obj:
-        return None
-    res = cloudinary.uploader.upload(file_obj, folder=folder)
-    return res.get('secure_url')
