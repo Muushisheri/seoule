@@ -1,7 +1,10 @@
+import logging
 from decimal import Decimal, InvalidOperation
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.hashers import make_password, check_password
 from .models import Customer, Seller, Look, Product, Cart, Order
+
+logger = logging.getLogger(__name__)
 
 
 # ---------------- MAIN PAGES ----------------
@@ -261,7 +264,6 @@ def login_seller(request):
         if seller:
             valid = check_password(password, seller.password)
             if not valid and seller.password == password:
-                # Upgrade legacy plain-text password on first successful login
                 seller.password = make_password(password)
                 seller.save(update_fields=['password'])
                 valid = True
@@ -297,50 +299,59 @@ def add_product(request):
         return redirect('login_seller')
 
     if request.method == 'POST':
-        look = Look.objects.create(
-            seller_id=seller_id,
-            title=request.POST.get('look_title', '').strip(),
-            color_1_name=request.POST.get('color_1_name', 'ROSE').strip().upper(),
-            color_1_image=request.FILES.get('color_1_image'),
-            color_2_name=request.POST.get('color_2_name', 'BEIGE').strip().upper(),
-            color_2_image=request.FILES.get('color_2_image'),
-            color_3_name=request.POST.get('color_3_name', 'NOIR').strip().upper(),
-            color_3_image=request.FILES.get('color_3_image'),
-        )
-
-        pieces = [
-            ('Top', 'top'),
-            ('Bottom', 'bottom'),
-            ('Accessories', 'accessories'),
-            ('Footwear', 'footwear'),
-            ('Jewellery', 'jewellery'),
-        ]
-        for category, prefix in pieces:
-            name = request.POST.get(f'{prefix}_name', '').strip()
-            price_raw = request.POST.get(f'{prefix}_price', '').strip()
-            qty_raw = request.POST.get(f'{prefix}_qty', '').strip() or '1'
-
-            if not name or not price_raw:
-                continue
-
-            try:
-                price_val = Decimal(price_raw)
-                qty_val = max(0, int(qty_raw))
-            except (InvalidOperation, ValueError):
-                continue
-
-            Product.objects.create(
+        try:
+            look = Look.objects.create(
                 seller_id=seller_id,
-                look=look,
-                name=name,
-                category=category,
-                price=price_val,
-                quantity=qty_val,
-                image=request.FILES.get(f'{prefix}_image'),
-                image_2=request.FILES.get(f'{prefix}_image_2'),
-                image_3=request.FILES.get(f'{prefix}_image_3'),
+                title=request.POST.get('look_title', '').strip(),
+                color_1_name=request.POST.get('color_1_name', 'ROSE').strip().upper(),
+                color_1_image=request.FILES.get('color_1_image'),
+                color_2_name=request.POST.get('color_2_name', 'BEIGE').strip().upper(),
+                color_2_image=request.FILES.get('color_2_image'),
+                color_3_name=request.POST.get('color_3_name', 'NOIR').strip().upper(),
+                color_3_image=request.FILES.get('color_3_image'),
             )
 
-        return redirect('products')
+            pieces = [
+                ('Top', 'top'),
+                ('Bottom', 'bottom'),
+                ('Accessories', 'accessories'),
+                ('Footwear', 'footwear'),
+                ('Jewellery', 'jewellery'),
+            ]
+            for category, prefix in pieces:
+                name = request.POST.get(f'{prefix}_name', '').strip()
+                price_raw = request.POST.get(f'{prefix}_price', '').strip()
+                qty_raw = request.POST.get(f'{prefix}_qty', '').strip() or '1'
+
+                if not name or not price_raw:
+                    continue
+
+                try:
+                    price_val = Decimal(price_raw)
+                    qty_val = max(0, int(qty_raw))
+                except (InvalidOperation, ValueError):
+                    continue
+
+                Product.objects.create(
+                    seller_id=seller_id,
+                    look=look,
+                    name=name,
+                    category=category,
+                    price=price_val,
+                    quantity=qty_val,
+                    image=request.FILES.get(f'{prefix}_image'),
+                    image_2=request.FILES.get(f'{prefix}_image_2'),
+                    image_3=request.FILES.get(f'{prefix}_image_3'),
+                )
+
+            return redirect('products')
+        except Exception as exc:
+            logger.exception("add_product failed: %s", exc)
+            return render(
+                request,
+                'add_product.html',
+                {'error': f'Upload failed: {exc}'},
+                status=500,
+            )
 
     return render(request, 'add_product.html')
