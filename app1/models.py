@@ -39,11 +39,11 @@ class Look(models.Model):
     seller = models.ForeignKey(Seller, on_delete=models.CASCADE, related_name='looks')
     title = models.CharField(max_length=150)
     color_1_name = models.CharField(max_length=50, default='ROSE')
-    color_1_image = models.ImageField(upload_to='looks/')
+    color_1_image = models.ImageField(upload_to='looks/', blank=True, null=True)
     color_2_name = models.CharField(max_length=50, default='BEIGE')
-    color_2_image = models.ImageField(upload_to='looks/')
+    color_2_image = models.ImageField(upload_to='looks/', blank=True, null=True)
     color_3_name = models.CharField(max_length=50, default='NOIR')
-    color_3_image = models.ImageField(upload_to='looks/')
+    color_3_image = models.ImageField(upload_to='looks/', blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
