@@ -355,3 +355,9 @@ def add_product(request):
             )
 
     return render(request, 'add_product.html')
+
+def _upload_to_cloudinary(file_obj, folder):
+    if not file_obj:
+        return None
+    res = cloudinary.uploader.upload(file_obj, folder=folder)
+    return res.get('secure_url')
