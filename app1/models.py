@@ -27,7 +27,7 @@ class Seller(models.Model):
         blank=True,
         null=True,
     )
-    password = models.CharField(max_length=255)  # Store hashed password via make_password()
+    password = models.CharField(max_length=255)
     is_gst_verified = models.BooleanField(default=False)
     created_at = models.DateTimeField(default=timezone.now)
 
