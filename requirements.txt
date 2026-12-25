@@ -3,4 +3,3 @@ gunicorn
 whitenoise
 Pillow
 cloudinary
-django-cloudinary-storage
