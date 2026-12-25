@@ -40,10 +40,13 @@ class Look(models.Model):
     title = models.CharField(max_length=150)
     color_1_name = models.CharField(max_length=50, default='ROSE')
     color_1_image = models.ImageField(upload_to='looks/', blank=True, null=True)
+    color_1_url = models.URLField(max_length=500, blank=True, default='')
     color_2_name = models.CharField(max_length=50, default='BEIGE')
     color_2_image = models.ImageField(upload_to='looks/', blank=True, null=True)
+    color_2_url = models.URLField(max_length=500, blank=True, default='')
     color_3_name = models.CharField(max_length=50, default='NOIR')
     color_3_image = models.ImageField(upload_to='looks/', blank=True, null=True)
+    color_3_url = models.URLField(max_length=500, blank=True, default='')
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
@@ -65,8 +68,11 @@ class Product(models.Model):
     price = models.DecimalField(max_digits=10, decimal_places=2)
     quantity = models.PositiveIntegerField(default=1)
     image = models.ImageField(upload_to='products/', blank=True, null=True)
+    image_url = models.URLField(max_length=500, blank=True, default='')
     image_2 = models.ImageField(upload_to='products/', blank=True, null=True)
+    image_2_url = models.URLField(max_length=500, blank=True, default='')
     image_3 = models.ImageField(upload_to='products/', blank=True, null=True)
+    image_3_url = models.URLField(max_length=500, blank=True, default='')
     description = models.TextField(blank=True, default='')
 
     def __str__(self):
@@ -78,7 +84,7 @@ class Cart(models.Model):
     product = models.ForeignKey(Product, on_delete=models.CASCADE)
     qty = models.PositiveIntegerField(default=1)
     selected_color = models.CharField(max_length=50, blank=True, default='')
-    selected_image = models.CharField(max_length=255, blank=True, default='')
+    selected_image = models.CharField(max_length=500, blank=True, default='')
 
     def __str__(self):
         return f"{self.customer.name} - {self.product.name} ({self.selected_color})"
