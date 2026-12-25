@@ -128,13 +128,6 @@ MAILERS = {
     },
 }
 MEDIA_URL = '/media/'
-
-CLOUDINARY_STORAGE = {
-    'CLOUD_NAME': os.environ.get('CLOUDINARY_CLOUD_NAME'),
-    'API_KEY': os.environ.get('CLOUDINARY_API_KEY'),
-    'API_SECRET': os.environ.get('CLOUDINARY_API_SECRET'),
-}
-
 STORAGES = {
     'default': {
         'BACKEND': 'cloudinary_storage.storage.MediaCloudinaryStorage',
@@ -142,4 +135,9 @@ STORAGES = {
     'staticfiles': {
         'BACKEND': 'whitenoise.storage.CompressedStaticFilesStorage',
     },
+}
+CLOUDINARY_STORAGE = {
+    'CLOUD_NAME': 'msfvgad',
+    'API_KEY': '352729613824622',
+    'API_SECRET': 'IBUxAlFIAwpW22ny4wML55ehPlg',
 }
